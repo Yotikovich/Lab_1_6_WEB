@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  books     Book[]
+}
+
+model Book {
+  id          Int      @id @default(autoincrement())
+  title       String
+  author      String
+  isbn        String?  @unique
+  description String?
+  totalCopies Int      @default(1)
+  available   Int      @default(1)
+  createdAt   DateTime @default(now())
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  loans       Loan[]
+  @@index([title])
+  @@index([author])
+}
+
+model Member {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String?
+  createdAt DateTime @default(now())
+  loans     Loan[]
+}
+
+model Loan {
+  id         Int      @id @default(autoincrement())
+  borrowedAt DateTime @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+  status     String   @default("ACTIVE")
+  bookId     Int
+  memberId   Int
+  book       Book     @relation(fields: [bookId], references: [id])
+  member     Member   @relation(fields: [memberId], references: [id])
+  @@index([status])
+}
